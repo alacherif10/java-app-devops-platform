@@ -16,8 +16,10 @@ pipeline from scratch:
   with JDK 8 (Temurin), matching the project's target version.
 - **Maven dependency caching** via `actions/setup-java` to speed up subsequent runs.
 
-- **OWASP Dependency Check scan** in a dedicated job (JDK 17, plugin 8.4.3),
-  publishing an HTML/JSON vulnerability report as a build artifact.
+- **OWASP Dependency Check scan** in a dedicated job (JDK 17, plugin 12.2.2)
+  using the NVD API 2.0 with an API key, publishing an HTML/JSON vulnerability
+  report as a build artifact.
+
 Result: every code change is compiled and tested automatically, so broken code
 is caught before merge instead of on someone's machine.
 
