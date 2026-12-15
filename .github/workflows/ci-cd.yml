@@ -26,7 +26,7 @@ jobs:
   security-scan:
     runs-on: ubuntu-latest
     needs: build-and-test
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -37,17 +37,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: maven
-
-      - name: Check NVD API key is configured
-        env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: |
-          if [ -z "$NVD_API_KEY" ]; then
-            echo "::error::NVD_API_KEY secret is missing or empty"
-            exit 1
-          else
-            echo "NVD_API_KEY secret is present"
-          fi
 
       - name: Cache dependency-check data
         uses: actions/cache@v4
@@ -64,9 +53,15 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
-          mvn org.owasp:dependency-check-maven:12.2.2:check \
-            -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
-            -DnvdApiDelay=6000
+          if [ -n "$NVD_API_KEY" ]; then
+            mvn org.owasp:dependency-check-maven:12.2.2:check \
+              -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+              -DnvdApiDelay=3500
+          else
+            echo "NVD_API_KEY not configured — running without key (slower)"
+            mvn org.owasp:dependency-check-maven:12.2.2:check \
+              -DnvdApiDelay=8000
+          fi
 
       - name: Upload vulnerability report
         if: always()
