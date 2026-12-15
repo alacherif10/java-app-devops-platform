@@ -16,6 +16,8 @@ pipeline from scratch:
   with JDK 8 (Temurin), matching the project's target version.
 - **Maven dependency caching** via `actions/setup-java` to speed up subsequent runs.
 
+- **OWASP Dependency Check scan** in a dedicated job (JDK 17, plugin 8.4.3),
+  publishing an HTML/JSON vulnerability report as a build artifact.
 Result: every code change is compiled and tested automatically, so broken code
 is caught before merge instead of on someone's machine.
 
@@ -24,7 +26,7 @@ is caught before merge instead of on someone's machine.
 | Stage | Status | Tool |
 |---|---|---|
 | Build & unit tests | ✅ Implemented | Maven, GitHub Actions |
-| Dependency security scan | 🔜 Planned | OWASP Dependency Check |
+| Dependency security scan | ✅ Implemented | OWASP Dependency Check |
 | Docker image build | 🔜 Planned | Docker |
 | Image push to registry | 🔜 Planned | GHCR |
 | Deployment | 🔜 Planned | — |
