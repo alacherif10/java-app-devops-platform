@@ -38,20 +38,35 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Check NVD API key is configured
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -z "$NVD_API_KEY" ]; then
+            echo "::error::NVD_API_KEY secret is missing or empty"
+            exit 1
+          else
+            echo "NVD_API_KEY secret is present"
+          fi
+
       - name: Cache dependency-check data
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository/org/owasp/dependency-check-data
-          key: ${{ runner.os }}-odc-data-${{ hashFiles('**/pom.xml') }}
+          key: ${{ runner.os }}-odc-data-v12-${{ hashFiles('**/pom.xml') }}
           restore-keys: |
-            ${{ runner.os }}-odc-data-
+            ${{ runner.os }}-odc-data-v12-
+
+      - name: Purge incompatible Dependency Check data
+        run: mvn org.owasp:dependency-check-maven:12.2.2:purge || true
 
       - name: OWASP Dependency Check
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: |
           mvn org.owasp:dependency-check-maven:12.2.2:check \
-            -DnvdApiKeyEnvironmentVariable=NVD_API_KEY
+            -DnvdApiKeyEnvironmentVariable=NVD_API_KEY \
+            -DnvdApiDelay=6000
 
       - name: Upload vulnerability report
         if: always()
