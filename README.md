@@ -19,7 +19,10 @@ pipeline from scratch:
 - **OWASP Dependency Check scan** in a dedicated job (JDK 17, plugin 12.2.2)
   using the NVD API 2.0 with an API key, publishing an HTML/JSON vulnerability
   report as a build artifact.
-
+  
+- **Docker image build** in CI, tagged with the commit SHA and reusing the
+  packaged JAR artifact from the build job.
+  
 Result: every code change is compiled and tested automatically, so broken code
 is caught before merge instead of on someone's machine.
 
@@ -29,7 +32,7 @@ is caught before merge instead of on someone's machine.
 |---|---|---|
 | Build & unit tests | ✅ Implemented | Maven, GitHub Actions |
 | Dependency security scan | ✅ Implemented | OWASP Dependency Check |
-| Docker image build | 🔜 Planned | Docker |
+| Docker image build | ✅ Implemented | Docker |
 | Image push to registry | 🔜 Planned | GHCR |
 | Deployment | 🔜 Planned | — |
 
