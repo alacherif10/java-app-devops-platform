@@ -23,6 +23,10 @@ pipeline from scratch:
 - **Docker image build** in CI, tagged with the commit SHA and reusing the
   packaged JAR artifact from the build job.
   
+- **Container registry publish** to GitHub Container Registry (GHCR) on pushes
+  to `main`, tagged with the commit SHA and `latest`. Pull requests build the
+  image but never publish it.
+  
 Result: every code change is compiled and tested automatically, so broken code
 is caught before merge instead of on someone's machine.
 
@@ -33,7 +37,7 @@ is caught before merge instead of on someone's machine.
 | Build & unit tests | ✅ Implemented | Maven, GitHub Actions |
 | Dependency security scan | ✅ Implemented | OWASP Dependency Check |
 | Docker image build | ✅ Implemented | Docker |
-| Image push to registry | 🔜 Planned | GHCR |
+| Image push to registry | ✅ Implemented | GHCR |
 | Deployment | 🔜 Planned | — |
 
 ## Quickstart
