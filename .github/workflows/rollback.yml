@@ -34,7 +34,7 @@ jobs:
       - name: Smoke test — wait for HTTP response
         run: |
           for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080 || true)
+            code=$(curl -4 -s --connect-timeout 2 --max-time 5 -o /dev/null -w "%{http_code}" http://127.0.0.1:8080 || true)
             if [ -n "$code" ] && [ "$code" != "000" ]; then
               echo "Rollback image responded with HTTP $code"
               exit 0
@@ -45,3 +45,7 @@ jobs:
           echo "::error::Rollback image did not respond within 60s"
           docker logs app || true
           exit 1
+
+      - name: Show container logs
+        if: always()
+        run: docker logs app || true
