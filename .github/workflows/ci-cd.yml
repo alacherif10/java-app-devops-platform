@@ -140,12 +140,21 @@ jobs:
         run: |
           IMAGE=ghcr.io/${{ github.repository }}:${{ github.sha }}
           docker pull "$IMAGE"
-          docker run -d --name app -p 8080:8080 "$IMAGE"
+          docker run -d --name app \
+            -p 8080:8080 \
+            -e JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" \
+            "$IMAGE"
 
       - name: Smoke test — wait for HTTP response
         run: |
+          echo "Container status:"
+          docker ps -a
+          echo "Port mapping:"
+          docker port app || true
+          echo "Host listeners on 8080:"
+          (ss -tlnp || netstat -tlnp) | grep 8080 || true
           for i in $(seq 1 30); do
-            code=$(curl -4 -s --connect-timeout 2 --max-time 5 -o /dev/null -w "%{http_code}" http://127.0.0.1:8080 || true)
+            code=$(curl -4 --noproxy '*' -s --connect-timeout 2 --max-time 5 -o /dev/null -w "%{http_code}" http://127.0.0.1:8080 || true)
             if [ -n "$code" ] && [ "$code" != "000" ]; then
               echo "App responded with HTTP $code"
               exit 0
