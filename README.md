@@ -26,6 +26,16 @@ pipeline from scratch:
 - **Container registry publish** to GitHub Container Registry (GHCR) on pushes
   to `main`, tagged with the commit SHA and `latest`. Pull requests build the
   image but never publish it.
+## Deployment and rollback
+
+- **Approval gate:** the `deploy` job targets the `production` GitHub
+  Environment with required reviewers. Every deployment waits for manual
+  approval before running.
+- **Deployment smoke test:** the pipeline pulls the SHA-tagged image from GHCR,
+  starts it, and polls `http://localhost:8080` until the app responds.
+- **Rollback:** every image is tagged with its commit SHA. The `Rollback`
+  workflow (manual dispatch) redeploys any previous tag and re-runs the smoke
+  test — no rebuild required.
   
 Result: every code change is compiled and tested automatically, so broken code
 is caught before merge instead of on someone's machine.
@@ -38,9 +48,10 @@ is caught before merge instead of on someone's machine.
 | Dependency security scan | ✅ Implemented | OWASP Dependency Check |
 | Docker image build | ✅ Implemented | Docker |
 | Image push to registry | ✅ Implemented | GHCR |
-| Deployment | 🔜 Planned | — |
-
-## Quickstart
+| Deployment (smoke test) | ✅ Implemented | GitHub Actions |
+| Approval gate | ✅ Implemented | GitHub Environments |
+| Rollback | ✅ Implemented | Manual-dispatch workflow |
+# Quickstart
 
 ```bash
 # Run the same command the pipeline runs
