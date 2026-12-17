@@ -140,17 +140,12 @@ jobs:
         run: |
           IMAGE=ghcr.io/${{ github.repository }}:${{ github.sha }}
           docker pull "$IMAGE"
-          docker run -d --name app \
-            -p 8080:8080 \
-            -e JAVA_TOOL_OPTIONS="-Djava.net.preferIPv4Stack=true" \
-            "$IMAGE"
+          docker run -d --name app --network host "$IMAGE"
 
       - name: Smoke test — wait for HTTP response
         run: |
           echo "Container status:"
           docker ps -a
-          echo "Port mapping:"
-          docker port app || true
           echo "Host listeners on 8080:"
           (ss -tlnp || netstat -tlnp) | grep 8080 || true
           for i in $(seq 1 30); do
@@ -163,6 +158,7 @@ jobs:
             sleep 2
           done
           echo "::error::App did not respond on port 8080 within 60s"
+          curl -4 -v --noproxy '*' http://127.0.0.1:8080 || true
           docker logs app || true
           exit 1
 
